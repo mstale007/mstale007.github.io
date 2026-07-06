@@ -1,0 +1,99 @@
+html {
+  background: var(--c-bg);
+}
+
+body {
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  overflow-x: clip;
+}
+
+/* Faint paper grain over the whole canvas for the print/pop-art feel */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--c-pop-0);
+  color: var(--c-bg);
+}
+
+/* Hide the native cursor when the custom one is active (pointer devices only) */
+body[data-cursor='on'],
+body[data-cursor='on'] a,
+body[data-cursor='on'] button {
+  cursor: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+}
+
+/* App scaffolding */
+#root {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+main {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+/* Lock scroll while the loader is up */
+html[data-loading='true'],
+html[data-loading='true'] body {
+  overflow: hidden;
+  height: 100svh;
+}
+
+a[data-underline] {
+  background-image: linear-gradient(var(--c-ink), var(--c-ink));
+  background-size: 0% 1.5px;
+  background-repeat: no-repeat;
+  background-position: left 100%;
+  transition: background-size var(--dur-1) var(--ease-out);
+  padding-bottom: 2px;
+}
+a[data-underline]:hover {
+  background-size: 100% 1.5px;
+}
+
+/* During a live palette reroll, ease every color so the swap reads as intentional */
+.reroll-anim,
+.reroll-anim *:not(.no-reroll-tween) {
+  transition: background-color 0.55s var(--ease-out), color 0.55s var(--ease-out),
+    border-color 0.55s var(--ease-out), fill 0.55s var(--ease-out),
+    box-shadow 0.55s var(--ease-out), -webkit-text-stroke-color 0.55s var(--ease-out) !important;
+}

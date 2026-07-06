@@ -1,0 +1,292 @@
+/* ══════════════ MASTHEAD (photo + name cover) ══════════════ */
+.masthead {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  padding-block: clamp(6rem, 5rem + 6vw, 8.5rem) var(--section-pad);
+}
+.masthead__avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--c-ink-64);
+}
+.dot-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-pop-0);
+  animation: live-pulse 2s var(--ease-out) infinite;
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-pop-0) 55%, transparent); }
+  70% { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-live { animation: none; }
+}
+.masthead__grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .masthead__grid {
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: var(--space-5);
+  }
+}
+.masthead__role {
+  color: var(--c-pop-0);
+  margin-bottom: 1rem;
+}
+.masthead__name {
+  font-size: clamp(3.4rem, 1rem + 13vw, 11rem);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  margin-bottom: 1.4rem;
+}
+.masthead__tag {
+  font-size: clamp(1.3rem, 1rem + 1.7vw, 2.4rem);
+  line-height: 1.14;
+  max-width: 24ch;
+  color: var(--c-ink);
+}
+.masthead__socials {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: var(--space-3);
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: var(--border);
+  color: var(--c-ink);
+  background: var(--c-bg);
+  transition: transform var(--dur-1) var(--ease-spring), background-color var(--dur-1),
+    color var(--dur-1);
+}
+.icon-btn:hover {
+  transform: translateY(-3px);
+  background: var(--c-ink);
+  color: var(--c-bg);
+}
+.masthead__photo {
+  width: 100%;
+  max-width: 330px;
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .masthead__photo {
+    margin-inline: 0;
+    margin-left: auto;
+  }
+}
+.masthead__stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  border-block-start: var(--border);
+  padding-block-start: var(--space-3);
+}
+@media (min-width: 560px) {
+  .masthead__stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ══════════════ EXPERIENCE TIMELINE ══════════════ */
+.tl {
+  display: grid;
+}
+.tl__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  align-items: start;
+  padding-block: var(--space-3);
+  border-block-start: var(--hair);
+}
+.tl__row:first-child {
+  border-block-start: none;
+}
+.tl__main {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  align-items: start;
+  text-align: left;
+  color: inherit;
+}
+.tl__logo {
+  margin-block-start: 3px;
+}
+.tl__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.tl__role {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: var(--fs-h3);
+  line-height: 1.02;
+}
+.tl__company {
+  color: var(--c-pop-0);
+}
+.tl__summary {
+  color: var(--c-ink-64);
+  max-width: 64ch;
+  line-height: 1.45;
+}
+.tl__tag {
+  color: var(--c-ink-40);
+  transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  width: fit-content;
+}
+.tl__main:hover .tl__tag {
+  color: var(--world-accent, var(--c-pop-1));
+  transform: translateX(3px);
+}
+.tl__period {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-ink-64);
+  white-space: nowrap;
+  padding-block-start: 0.45rem;
+}
+@media (max-width: 640px) {
+  .tl__row {
+    grid-template-columns: 1fr;
+  }
+  .tl__period {
+    padding-block-start: 0;
+    padding-inline-start: calc(46px + var(--space-2));
+  }
+}
+
+/* Education row gets a logo on the left */
+.edu__left {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* Company logo inline in world experience role headings */
+.xp__role {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.xp__logo {
+  flex: 0 0 auto;
+}
+
+/* ══════════════ THE LAB (YouTube) ══════════════ */
+.lab__grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+  margin-top: var(--space-3);
+}
+@media (min-width: 760px) {
+  .lab__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.ytcard {
+  display: block;
+  border: var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--c-bg);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.ytcard:hover {
+  transform: translateY(-5px);
+}
+.ytcard__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+.ytcard__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.05) saturate(1.05);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.ytcard:hover .ytcard__thumb img {
+  transform: scale(1.05);
+}
+.ytcard__dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.35) 26%, transparent 27%);
+  background-size: 6px 6px;
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.ytcard__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--c-pop-0);
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+  transition: transform var(--dur-1) var(--ease-spring);
+}
+.ytcard:hover .ytcard__play {
+  transform: scale(1.12);
+}
+.ytcard__badge {
+  position: absolute;
+  inset-block-start: 0.7rem;
+  inset-inline-start: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--c-ink);
+}
+.ytcard__body {
+  padding: var(--space-3);
+}
+.ytcard__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: var(--fs-h3);
+}
+.ytcard__blurb {
+  margin-top: 0.6rem;
+  color: var(--c-ink-64);
+  line-height: 1.5;
+  max-width: 48ch;
+}
+.ytcard__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: var(--space-2);
+  color: var(--c-pop-0);
+}

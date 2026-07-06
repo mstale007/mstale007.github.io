@@ -1,0 +1,78 @@
+:root {
+  /* ── Palette (defaults; PaletteProvider overwrites these on load) ── */
+  --c-bg: #f4efe3;
+  --c-ink: #141110;
+  --c-pop-0: #ff2b2b;
+  --c-pop-1: #1b4dff;
+  --c-pop-2: #ffcf00;
+  --c-halftone: #1b4dff;
+  --c-duo-dark: #141110;
+  --c-duo-light: #ff2b2b;
+
+  /* derived */
+  --c-ink-06: color-mix(in srgb, var(--c-ink) 6%, transparent);
+  --c-ink-12: color-mix(in srgb, var(--c-ink) 12%, transparent);
+  --c-ink-40: color-mix(in srgb, var(--c-ink) 40%, transparent);
+  --c-ink-64: color-mix(in srgb, var(--c-ink) 64%, transparent);
+  --c-bg-70: color-mix(in srgb, var(--c-bg) 70%, transparent);
+
+  /* ── Type families ── */
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* ── Fluid type scale (clamp: min, preferred vw, max) ── */
+  --fs-mono: clamp(0.68rem, 0.64rem + 0.2vw, 0.78rem);
+  --fs-body: clamp(1rem, 0.95rem + 0.3vw, 1.18rem);
+  --fs-lead: clamp(1.25rem, 1.05rem + 1vw, 1.9rem);
+  --fs-h3: clamp(1.5rem, 1.1rem + 2vw, 2.6rem);
+  --fs-h2: clamp(2.2rem, 1.2rem + 5vw, 5rem);
+  --fs-display: clamp(3rem, 0.5rem + 12vw, 12rem);
+  --fs-mega: clamp(3.25rem, -1rem + 15vw, 12rem);
+
+  /* ── Spacing ── */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6rem;
+  --space-7: 9rem;
+  --section-pad: clamp(4.5rem, 3rem + 8vw, 11rem);
+  --gutter: clamp(1.25rem, 0.5rem + 3vw, 4rem);
+  --maxw: 1440px;
+
+  /* ── Radii, borders ── */
+  --r-sm: 6px;
+  --r-md: 14px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --border: 1.5px solid var(--c-ink);
+  --hair: 1px solid var(--c-ink-12);
+
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 0.25s;
+  --dur-2: 0.5s;
+  --dur-3: 0.9s;
+
+  /* ── Z-index ── */
+  --z-canvas: 1;
+  --z-content: 2;
+  --z-rail: 40;
+  --z-header: 50;
+  --z-cursor: 90;
+  --z-loader: 100;
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0.001s;
+    --dur-2: 0.001s;
+    --dur-3: 0.001s;
+  }
+}

@@ -1,0 +1,46 @@
+.app-shell {
+  position: relative;
+}
+
+/* Hero particle tracking div — transparent; the fixed canvas draws here, behind copy */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero > *:not(.hero__bg) {
+  position: relative;
+  z-index: 2;
+}
+
+/* When WebGL is live, make the 3D world regions transparent so the canvas shows
+   through. (The headshot is a plain <img>, deliberately kept out of WebGL.) */
+body[data-webgl='on'] .world__motif {
+  background: transparent;
+}
+
+/* Contact starburst accent */
+.contact__burst {
+  position: absolute;
+  top: -1.5rem;
+  right: 4%;
+  transform: rotate(-12deg);
+  animation: spin-slow 18s linear infinite;
+}
+@media (max-width: 640px) {
+  .contact__burst {
+    width: 84px;
+    top: -0.5rem;
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(348deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact__burst {
+    animation: none;
+  }
+}

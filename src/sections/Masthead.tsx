@@ -55,15 +55,6 @@ export function Masthead() {
           <span className="headshot__tag mono">Seattle</span>
         </Reveal>
       </div>
-
-      <div className="masthead__stats">
-        {content.stats.map((s, i) => (
-          <Reveal className="metric" key={s.label} delay={i * 60}>
-            <span className="metric__value">{s.value}</span>
-            <span className="metric__label">{s.label}</span>
-          </Reveal>
-        ))}
-      </div>
     </section>
   );
 }

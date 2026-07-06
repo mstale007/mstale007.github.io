@@ -7,10 +7,10 @@ export const content: SiteContent = {
   role: 'ML Engineer @ Microsoft · Curious tinkerer',
   headline: ['From silicon to science, aspring to be', 'Polymath.'],
   intro:
-    "I follow problems wherever they lead — from kernel-mode GPU drivers to LLM agents to real-time AR. Learning a new field just deep enough to build something in it, then sharing what I make. Off the clock, that's side projects and YouTube videos.",
+    'Machine Learning Engineer and full-stack developer with experience spanning production ML, cloud systems, kernel-level GPU drivers, and AR/VR. Currently building collaborative AI agents on Microsoft Teams; previously at Intel, Deutsche Bank, Ola, and Snap. M.S. in Computer Science at USC, graduating 2026.',
   location: 'Seattle, WA',
   availability: 'ML Engineer @ Microsoft Teams · USC, 2026',
-  tagline: 'A perpetual student of how things work.',
+  tagline: 'Engineer, Developer, Designer.',
   contact: {
     email: 'tale@usc.edu',
     linkedin: 'https://www.linkedin.com/in/im-mihir/',
@@ -52,21 +52,9 @@ export const content: SiteContent = {
       accent: 0,
     },
     {
-      id: 'ar',
-      index: 3,
-      kicker: '03 — AR · VR · Gaming',
-      title: 'AR / VR & Gaming',
-      tagline: 'Building worlds you can step into.',
-      description:
-        'Snapchat AR resident and web-AR developer, plus game-engine physics work — building interactive, real-time 3D that reaches real audiences.',
-      experienceIds: ['snap', 'oneplus'],
-      projectIds: ['cloth', 'facegen'],
-      accent: 2,
-    },
-    {
       id: 'systems',
-      index: 4,
-      kicker: '04 — Systems',
+      index: 3,
+      kicker: '03 — Systems',
       title: 'Systems Engineering',
       tagline: 'Understanding it, all the way down.',
       description:
@@ -74,6 +62,18 @@ export const content: SiteContent = {
       experienceIds: ['intel-sys'],
       projectIds: ['tcp-rsa'],
       accent: 1,
+    },
+    {
+      id: 'ar',
+      index: 4,
+      kicker: '04 — AR · VR · Gaming',
+      title: 'AR / VR & Gaming',
+      tagline: 'Building worlds you can step into.',
+      description:
+        'Snapchat AR resident and web-AR developer, plus game-engine physics work — building interactive, real-time 3D that reaches real audiences.',
+      experienceIds: ['snap', 'oneplus'],
+      projectIds: ['cloth', 'facegen'],
+      accent: 2,
     },
   ],
 
@@ -331,6 +331,20 @@ export const content: SiteContent = {
   },
 
   achievements: [
+    {
+      id: 'gemini-hack',
+      title: 'Winner — Google DeepMind Gemini Hackathon',
+      detail: 'First-place win at the Google DeepMind Gemini Hackathon.',
+      year: '2026',
+      href: 'https://www.linkedin.com/feed/update/urn:li:activity:7445130393160253459/',
+    },
+    {
+      id: 'temscon',
+      title: 'Paper Presented — IEEE TEMSCON 2025',
+      detail: 'Presented a research paper at IEEE TEMSCON, San Diego.',
+      year: '2025',
+      href: 'https://www.linkedin.com/feed/update/urn:li:activity:7442223721689366528/',
+    },
     {
       id: 'digital-india',
       title: 'Winner — Google Build for Digital India 2020',

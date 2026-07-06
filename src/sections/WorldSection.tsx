@@ -99,9 +99,7 @@ export function WorldSection({ domain }: { domain: Domain }) {
         </span>
         <div className="world__titles">
           <SplitText as="h2" className="world__title" text={domain.title} />
-          <p className="world__tagline">{domain.tagline}</p>
         </div>
-        <p className="world__desc">{domain.description}</p>
       </div>
 
       <div className="world__body">

@@ -12,6 +12,7 @@ const COUNT = { high: 44000, mid: 22000, low: 9000 } as const;
 const vertex = /* glsl */ `
   uniform float uW0, uW1, uW2, uW3, uW4;
   uniform float uTime, uSize, uPixelRatio, uReduced;
+  uniform mediump float uSoft;
   uniform vec2 uPointer;
   uniform vec3 uPop0, uPop1, uPop2, uInk;
   attribute vec3 aP0, aP1, aP2, aP3, aP4;
@@ -35,7 +36,7 @@ const vertex = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = clamp(uSize * uPixelRatio / -mv.z, 1.0, 9.0 * uPixelRatio);
+    gl_PointSize = clamp(uSize * uPixelRatio / -mv.z, 1.0, mix(9.0, 16.0, uSoft) * uPixelRatio);
 
     // palette-driven color buckets
     vec3 c = uPop0;
@@ -49,11 +50,16 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   precision mediump float;
   uniform float uOpacity;
+  uniform mediump float uSoft;
   varying vec3 vColor;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.34, d);
-    if (a < 0.02) discard;
+    // uSoft (mobile) widens the falloff + lowers peak alpha → a hazy, out-of-focus
+    // wash so the copy stays readable on top.
+    float inner = mix(0.34, 0.02, uSoft);
+    float peak = mix(1.0, 0.5, uSoft);
+    float a = smoothstep(0.5, inner, d) * peak;
+    if (a < 0.01) discard;
     gl_FragColor = vec4(vColor, a * uOpacity);
   }
 `;
@@ -67,6 +73,9 @@ export function ParticleField() {
   const mountRef = useRef(0);
 
   const count = COUNT[tier];
+  // On phones the field sits right behind the summary copy → render it as a soft,
+  // out-of-focus haze so the text stays readable.
+  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
 
   const { geometry, material } = useMemo(() => {
     const NAME_W = 820;
@@ -122,14 +131,15 @@ export function ParticleField() {
         uW2: { value: 0 },
         uW3: { value: 0 },
         uW4: { value: 0 },
-        uSize: { value: 26 },
+        uSize: { value: mobile ? 40 : 26 },
         uOpacity: { value: 0 },
         uPixelRatio: { value: Math.min(gl.getPixelRatio(), 2) },
         uReduced: { value: reducedMotion ? 1 : 0 },
+        uSoft: { value: mobile ? 1 : 0 },
       },
     });
     return { geometry: geo, material: mat };
-  }, [count, gl, reducedMotion]);
+  }, [count, gl, reducedMotion, mobile]);
 
   useFrame((state, delta) => {
     const u = material.uniforms;
@@ -140,7 +150,7 @@ export function ParticleField() {
     // fade in on mount; drei culls the View when the hero scrolls out of frame,
     // so no scroll-based fade is needed now that the hero sits below the masthead.
     mountRef.current = Math.min(1, mountRef.current + dt * 0.9);
-    u.uOpacity.value = mountRef.current * 0.9;
+    u.uOpacity.value = mountRef.current * (mobile ? 0.5 : 0.9);
 
     // cycle morph targets (name → web → ml → ar → systems → …)
     const desired = reducedMotion ? 0 : Math.floor(state.clock.elapsedTime / 3.1) % 5;

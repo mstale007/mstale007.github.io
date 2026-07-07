@@ -5,7 +5,7 @@ import type { SiteContent } from './types';
 export const content: SiteContent = {
   name: 'Mihir Tale',
   role: 'ML Engineer @ Microsoft · Curious tinkerer',
-  headline: ['From silicon to science, aspring to be', 'Polymath.'],
+  headline: ['Next question', 'awaits.'],
   intro:
     'Machine Learning Engineer and full-stack developer with experience spanning production ML, cloud systems, kernel-level GPU drivers, and AR/VR. Currently building collaborative AI agents on Microsoft Teams; previously at Intel, Deutsche Bank, Ola, and Snap. M.S. in Computer Science at USC, graduating 2026.',
   location: 'Seattle, WA',
@@ -84,7 +84,7 @@ export const content: SiteContent = {
       company: 'Microsoft',
       role: 'Machine Learning Engineer',
       location: 'Redmond, WA',
-      period: 'Jul 2025 — Present',
+      period: 'Jul 2026 — Present',
       domain: 'ml',
       summary:
         'On the Microsoft Teams team, building collaborative AI agents — systems where multiple agents (and people) work together inside the meeting and collaboration surface.',
@@ -104,7 +104,7 @@ export const content: SiteContent = {
       company: 'Intel',
       role: 'Software Engineer Intern — GPU Drivers',
       location: 'Seattle, WA',
-      period: 'May 2025 — Jul 2025',
+      period: 'May 2025 — May 2026',
       domain: 'systems',
       summary:
         'Kernel- and user-mode driver engineering for Intel Graphics: hardware register access, power/perf profiling, and automated benchmarking.',
@@ -126,7 +126,7 @@ export const content: SiteContent = {
       company: 'Intel',
       role: 'Software Engineer Intern — AI / Automation',
       location: 'Seattle, WA',
-      period: 'May 2025 — Jul 2025',
+      period: 'May 2025 — May 2026',
       domain: 'ml',
       summary:
         'An LLM agent that writes and safely executes its own Python to analyze driver performance and root-cause regressions.',
@@ -167,7 +167,7 @@ export const content: SiteContent = {
       company: 'USC Viterbi — Office of Research',
       role: 'Research Assistant (IEEE paper)',
       location: 'Seattle, WA',
-      period: 'Apr 2025 — Present',
+      period: 'Apr 2025 — May 2026',
       domain: 'ml',
       summary:
         'NLP-driven analysis of the US semiconductor job market for a forthcoming IEEE paper.',
@@ -205,7 +205,7 @@ export const content: SiteContent = {
       company: 'USC Viterbi — Office of Research',
       role: 'Research Assistant — Dashboard',
       location: 'Seattle, WA',
-      period: 'Apr 2025 — Present',
+      period: 'Apr 2025 — May 2026',
       domain: 'web',
       summary: 'Full-stack scraping & analytics dashboard powering the semiconductor job-market study.',
       highlights: [
@@ -269,7 +269,7 @@ export const content: SiteContent = {
         'A microservice architecture streaming new data via Apache Kafka to a Flask backend for online prediction and incremental training of a TensorFlow model, with versioning on TF Serving + Docker.',
       domain: 'ml',
       tags: ['Kafka', 'TensorFlow', 'TF Serving', 'Docker'],
-      links: [{ label: 'GitHub', url: 'https://github.com/mstale007' }],
+      links: [{ label: 'GitHub', url: 'https://github.com/mstale007/Incremental_Model_Kafka' }],
       featured: true,
     },
     {
@@ -287,6 +287,7 @@ export const content: SiteContent = {
         "A real-time cloth simulation in the Prime Engine (C++) using a spring-mass model and Hooke's Law — realistic behavior under wind and gravity.",
       domain: 'ar',
       tags: ['C++', 'Prime Engine', 'Physics', 'Simulation'],
+      links: [{ label: 'Demo', url: 'https://www.youtube.com/watch?v=z1H4-dOCQuk' }],
       featured: true,
     },
     {
@@ -304,7 +305,7 @@ export const content: SiteContent = {
         'A client–server architecture in C using raw TCP sockets (socket.h) with RSA encryption for all messages in transit.',
       domain: 'systems',
       tags: ['C', 'Sockets', 'RSA', 'Networking'],
-      links: [{ label: 'GitHub', url: 'https://github.com/mstale007' }],
+      links: [{ label: 'GitHub', url: 'https://github.com/mstale007/RSA-Client-Server-SecureMessaging-in-C' }],
     },
   ],
 

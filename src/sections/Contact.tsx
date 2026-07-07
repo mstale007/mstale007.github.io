@@ -13,7 +13,7 @@ export function Contact() {
       <div style={{ position: 'relative' }}>
         <Reveal>
           <h2 className="contact__big">
-            Let's make
+            Let's build
             <br />
             <em>something</em>.
           </h2>

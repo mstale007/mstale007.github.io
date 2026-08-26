@@ -10,7 +10,7 @@ export const content: SiteContent = {
     'Machine Learning Engineer and full-stack developer with experience spanning production ML, cloud systems, kernel-level GPU drivers, and AR/VR. Currently building collaborative AI agents on Microsoft Teams; previously at Intel, Deutsche Bank, Ola, and Snap. M.S. in Computer Science at USC, graduating 2026.',
   location: 'Seattle, WA',
   availability: 'ML Engineer @ Microsoft Teams · USC, 2026',
-  tagline: 'Mythos-class human😜',
+  tagline: 'Motivational Speaker for AI agents👀',
   contact: {
     email: 'tale@usc.edu',
     linkedin: 'https://www.linkedin.com/in/im-mihir/',

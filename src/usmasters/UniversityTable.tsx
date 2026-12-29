@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { formatDate, isPartial, money, totalJobs } from './engine';
+import { formatDate, isPartial, money, totalCost, totalJobs, type Factors } from './engine';
 import type { GreStatus, University } from './types';
 
 export type SortKey = 'score' | 'name' | 'rank' | 'cost' | 'jobs' | 'deadline';
@@ -9,6 +9,7 @@ export interface Sort {
 }
 export interface Ranked {
   university: University;
+  factors: Factors;
   score: number;
 }
 
@@ -35,10 +36,11 @@ interface TableProps {
   topScore: number;
   sort: Sort;
   onSort: (s: Sort) => void;
-  onSelect: (u: University) => void;
+  onSelect: (id: string) => void;
 }
 
 export function UniversityTable({ rows, topScore, sort, onSort, onSelect }: TableProps) {
+  const today = new Date().toLocaleDateString('en-CA');
   const flip = (key: SortKey, first: Sort['dir']) =>
     onSort({ key, dir: sort.key !== key ? first : sort.dir === 'asc' ? 'desc' : 'asc' });
 
@@ -66,8 +68,8 @@ export function UniversityTable({ rows, topScore, sort, onSort, onSelect }: Tabl
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ university: u, score }) => (
-          <tr key={u.id} onClick={() => onSelect(u)}>
+        {rows.map(({ university: u, factors, score }) => (
+          <tr key={u.id} onClick={() => onSelect(u.id)}>
             <td className="um-score" data-label="Score">
               <strong>{score.toFixed(2)}</strong>
               <span
@@ -79,20 +81,22 @@ export function UniversityTable({ rows, topScore, sort, onSort, onSelect }: Tabl
             <td className="um-uni">
               {/* Activates through the row's click handler; gives keyboards a target. */}
               <button className="um-uni__name" aria-haspopup="dialog">
-                {u.name}
+                {u.name || 'Untitled program'}
               </button>
               <span className="um-uni__meta">
-                {u.courseName} · {u.region}
-                {isPartial(u) && ' · Partial data'}
+                {[u.courseName, u.region, isPartial(factors) && 'Partial data', u.note && 'See note']
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </td>
-            <td data-label="US rank">#{u.rankings.us}</td>
-            <td data-label="Total cost">
-              {u.costs.totalCostMS === undefined ? '—' : money(u.costs.totalCostMS)}
-            </td>
-            <td data-label="Job postings">{totalJobs(u).toLocaleString('en-US')}</td>
+            <td data-label="US rank">{u.rankings.us === undefined ? '—' : `#${u.rankings.us}`}</td>
+            <td data-label="Total cost">{money(totalCost(u)) ?? '—'}</td>
+            <td data-label="Job postings">{totalJobs(u)?.toLocaleString('en-US') ?? '—'}</td>
             <td data-label="Deadline">
               {u.admissions.deadline ? formatDate(u.admissions.deadline) : '—'}
+              {u.admissions.deadline && u.admissions.deadline < today && (
+                <span className="um-uni__meta um-passed">Passed</span>
+              )}
             </td>
             <td data-label="GRE">
               <GreBadge status={u.admissions.greStatus} />

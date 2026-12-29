@@ -5,27 +5,84 @@ export type Weights = Record<CriterionKey, number>;
 
 export const MAX_WEIGHT = 10;
 
-export const CRITERIA: { key: CriterionKey; label: string; std: (u: University) => number | undefined }[] = [
-  { key: 'jobs', label: 'LinkedIn jobs', std: (u) => u.jobs.employmentStd },
-  { key: 'ranking', label: 'University ranking', std: (u) => u.rankings.std },
-  { key: 'tuition', label: 'Tuition / total cost', std: (u) => u.costs.tuitionStd },
-  { key: 'living', label: 'Living cost', std: (u) => u.costs.livingCostStd },
-  { key: 'weather', label: 'Weather', std: (u) => u.weather?.std },
+export const CRITERIA: { key: CriterionKey; label: string }[] = [
+  { key: 'jobs', label: 'LinkedIn jobs' },
+  { key: 'ranking', label: 'University ranking' },
+  { key: 'tuition', label: 'Tuition' },
+  { key: 'living', label: 'Living cost' },
+  { key: 'weather', label: 'Weather' },
 ];
 
 export const DEFAULT_WEIGHTS: Weights = { jobs: 5, ranking: 2, tuition: 2, living: 1, weather: 1 };
 
+export type Factors = Partial<Record<CriterionKey, number>>;
+
+export function totalTuition({ costs }: University) {
+  if (costs.totalTuition !== undefined) return costs.totalTuition;
+  if (costs.tuitionPerYear === undefined || costs.years === undefined) return undefined;
+  return Math.round(costs.tuitionPerYear * costs.years);
+}
+
+export function totalCost(u: University) {
+  const tuition = totalTuition(u);
+  const { livingCostPerMonth, years } = u.costs;
+  if (tuition === undefined || livingCostPerMonth === undefined || years === undefined) return undefined;
+  return Math.round(tuition + livingCostPerMonth * 12 * years);
+}
+
+export function totalJobs({ jobs }: University) {
+  const counts = [jobs.google, jobs.meta, jobs.amazon, jobs.nvidia].filter((n) => n !== undefined);
+  return counts.length ? counts.reduce((a, b) => a + b, 0) : undefined;
+}
+
+function zScorer(programs: University[], pick: (u: University) => number | undefined) {
+  const values = programs.map(pick).filter((v) => v !== undefined);
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const sd = Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / (values.length - 1));
+  return (u: University) => {
+    const v = pick(u);
+    return v === undefined ? undefined : sd > 0 ? (v - mean) / sd : 0;
+  };
+}
+
+function average(...values: (number | undefined)[]) {
+  const known = values.filter((v) => v !== undefined);
+  return known.length === values.length ? known.reduce((a, b) => a + b, 0) / known.length : undefined;
+}
+
+// Offsets, signs and leaving Nvidia out of the job score all follow the source spreadsheet.
+export function factorScores(programs: University[]): Map<string, Factors> {
+  const google = zScorer(programs, (u) => u.jobs.google);
+  const meta = zScorer(programs, (u) => u.jobs.meta);
+  const amazon = zScorer(programs, (u) => u.jobs.amazon);
+  const us = zScorer(programs, (u) => u.rankings.us);
+  const qs = zScorer(programs, (u) => u.rankings.qs);
+  const tuition = zScorer(programs, totalTuition);
+  const living = zScorer(programs, (u) => u.costs.livingCostPerMonth);
+  const weather = zScorer(programs, (u) => u.weather);
+  const from = (base: number, sign: 1 | -1, z: number | undefined) =>
+    z === undefined ? undefined : base + sign * z;
+
+  return new Map(
+    programs.map((u) => [
+      u.id,
+      {
+        jobs: from(1, 1, average(google(u), meta(u), amazon(u))),
+        ranking: from(2, -1, average(us(u), qs(u))),
+        tuition: from(3, -1, tuition(u)),
+        living: from(3, -1, living(u)),
+        weather: from(2, 1, weather(u)),
+      },
+    ]),
+  );
+}
+
 // Divides by the number of factors, not the sum of weights, to match the source spreadsheet.
-export function scoreOf(u: University, weights: Weights) {
-  return CRITERIA.reduce((sum, c) => sum + (c.std(u) ?? 0) * weights[c.key], 0) / CRITERIA.length;
+export function scoreOf(factors: Factors, weights: Weights) {
+  return CRITERIA.reduce((sum, { key }) => sum + (factors[key] ?? 0) * weights[key], 0) / CRITERIA.length;
 }
 
-export const isPartial = (u: University) => CRITERIA.some((c) => c.std(u) === undefined);
-
-export function totalJobs(u: University) {
-  const { google, meta, amazon, nvidia } = u.jobs.breakdown;
-  return google + meta + amazon + nvidia;
-}
+export const isPartial = (factors: Factors) => CRITERIA.some(({ key }) => factors[key] === undefined);
 
 export interface Filters {
   query: string;
@@ -94,8 +151,8 @@ export function matchesFilters(u: University, f: Filters) {
     matchesQuery(u, f.query) &&
     (f.courses.length === 0 || f.courses.includes(u.courseName)) &&
     (f.gre.length === 0 || (greStatus !== undefined && f.gre.includes(greStatus))) &&
-    (f.maxCost === null || (u.costs.totalCostMS ?? 0) <= f.maxCost) &&
-    (f.toefl === null || (u.admissions.toeflAvg ?? 0) <= f.toefl) &&
+    (f.maxCost === null || (totalCost(u) ?? 0) <= f.maxCost) &&
+    (f.toefl === null || (u.admissions.toeflMin ?? 0) <= f.toefl) &&
     (f.greScore === null || (gre ?? 0) <= f.greScore)
   );
 }
@@ -143,7 +200,11 @@ const usd = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
 });
 
-export const money = (n: number) => usd.format(n);
+export function money(n: number): string;
+export function money(n: number | undefined): string | undefined;
+export function money(n: number | undefined) {
+  return n === undefined ? undefined : usd.format(n);
+}
 
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });

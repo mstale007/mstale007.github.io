@@ -1,53 +1,60 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MagneticCursor } from '../components/ui/MagneticCursor';
 import { PaletteReroll } from '../components/ui/PaletteReroll';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { Charts } from './Charts';
 import { Controls } from './Controls';
+import { DEFAULT_PROGRAMS, loadPrograms, storePrograms } from './data';
+import { DataEditor } from './DataEditor';
 import {
   DEFAULT_WEIGHTS,
   NO_FILTERS,
+  factorScores,
   matchesFilters,
   scoreOf,
+  totalCost,
   totalJobs,
   type Filters,
   type Weights,
 } from './engine';
-import type { University } from './types';
-import { universities } from './universities';
+import { GRE_STATUSES, type University } from './types';
 import { UniversityDialog } from './UniversityDialog';
 import { UniversityTable, type Ranked, type Sort } from './UniversityTable';
 
-const COURSES = [...new Set(universities.map((u) => u.courseName))].sort();
-const GRE_STATUSES = [...new Set(universities.flatMap((u) => u.admissions.greStatus ?? []))].sort();
-const COSTS = universities.flatMap((u) => u.costs.totalCostMS ?? []);
-const COST_RANGE: [number, number] = [
-  Math.ceil(Math.min(...COSTS) / 1000) * 1000,
-  Math.ceil(Math.max(...COSTS) / 1000) * 1000,
-];
+function filterOptions(programs: University[]) {
+  const costs = programs.flatMap((u) => totalCost(u) ?? []);
+  const toThousand = (n: number) => Math.ceil(n / 1000) * 1000;
+  return {
+    courses: [...new Set(programs.map((u) => u.courseName).filter(Boolean))].sort(),
+    greStatuses: GRE_STATUSES.filter((s) => programs.some((u) => u.admissions.greStatus === s)),
+    costRange: (costs.length
+      ? [toThousand(Math.min(...costs)), toThousand(Math.max(...costs))]
+      : [0, 0]) as [number, number],
+  };
+}
+
+function compareKnown<T>(a: T | undefined, b: T | undefined, order: (a: T, b: T) => number) {
+  if (a === undefined || b === undefined) return a !== undefined ? -1 : b !== undefined ? 1 : 0;
+  return order(a, b);
+}
 
 function compare(a: Ranked, b: Ranked, { key, dir }: Sort) {
   const sign = dir === 'asc' ? 1 : -1;
   const [x, y] = [a.university, b.university];
+  const byNumber = (p: number, q: number) => sign * (p - q);
   switch (key) {
     case 'score':
       return sign * (a.score - b.score);
     case 'name':
       return sign * x.name.localeCompare(y.name);
     case 'rank':
-      return sign * (x.rankings.us - y.rankings.us);
-    case 'cost': {
-      const [p, q] = [x.costs.totalCostMS, y.costs.totalCostMS];
-      if (p === undefined || q === undefined) return p !== undefined ? -1 : q !== undefined ? 1 : 0;
-      return sign * (p - q);
-    }
+      return compareKnown(x.rankings.us, y.rankings.us, byNumber);
+    case 'cost':
+      return compareKnown(totalCost(x), totalCost(y), byNumber);
     case 'jobs':
-      return sign * (totalJobs(x) - totalJobs(y));
-    case 'deadline': {
-      const [p, q] = [x.admissions.deadline, y.admissions.deadline];
-      if (!p || !q) return p ? -1 : q ? 1 : 0;
-      return sign * p.localeCompare(q);
-    }
+      return compareKnown(totalJobs(x), totalJobs(y), byNumber);
+    case 'deadline':
+      return compareKnown(x.admissions.deadline, y.admissions.deadline, (p, q) => sign * p.localeCompare(q));
   }
 }
 
@@ -57,12 +64,23 @@ export function UsMasters() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<Sort>({ key: 'score', dir: 'desc' });
   const [view, setView] = useState<'table' | 'charts'>('table');
-  const [selected, setSelected] = useState<University | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [programs, setPrograms] = useState(loadPrograms);
 
+  useEffect(() => storePrograms(programs), [programs]);
+
+  const options = useMemo(() => filterOptions(programs), [programs]);
+  const factors = useMemo(() => factorScores(programs), [programs]);
   const scored = useMemo<Ranked[]>(
-    () => universities.map((university) => ({ university, score: scoreOf(university, weights) })),
-    [weights],
+    () =>
+      programs.map((university) => {
+        const own = factors.get(university.id) ?? {};
+        return { university, factors: own, score: scoreOf(own, weights) };
+      }),
+    [programs, factors, weights],
   );
+  const selected = scored.find((r) => r.university.id === selectedId);
   const topScore = Math.max(...scored.map((r) => r.score));
   const rows = useMemo(
     () =>
@@ -94,23 +112,29 @@ export function UsMasters() {
           <p className="um-lead">
             Weigh what matters to you. The ranking updates as you move the sliders.
           </p>
+          <p className="um-hint">
+            {programs === DEFAULT_PROGRAMS
+              ? 'Rankings, costs and admissions were checked in December 2026. Job counts and GRE averages are from 2023.'
+              : 'You are using data edited in this browser tab.'}
+          </p>
         </div>
 
+        {editing ? (
+          <DataEditor programs={programs} onChange={setPrograms} onClose={() => setEditing(false)} />
+        ) : (
         <div className="um-layout">
           <Controls
             weights={weights}
             onWeights={setWeights}
             filters={filters}
             onFilters={setFilters}
-            courses={COURSES}
-            greStatuses={GRE_STATUSES}
-            costRange={COST_RANGE}
+            {...options}
           />
 
           <section className="um-results" aria-label="Results">
             <div className="um-results__bar">
               <p className="mono" aria-live="polite">
-                {rows.length} of {universities.length} programs
+                {rows.length} of {programs.length} programs
               </p>
               <div className="tag-row" role="group" aria-label="View">
                 {(['table', 'charts'] as const).map((v) => (
@@ -118,6 +142,9 @@ export function UsMasters() {
                     {v}
                   </button>
                 ))}
+                <button className="um-chip" onClick={() => setEditing(true)}>
+                  Edit data
+                </button>
               </div>
             </div>
 
@@ -134,17 +161,18 @@ export function UsMasters() {
                 topScore={topScore}
                 sort={sort}
                 onSort={setSort}
-                onSelect={setSelected}
+                onSelect={setSelectedId}
               />
             ) : (
               <Charts universities={visible} />
             )}
           </section>
         </div>
+        )}
       </main>
 
       {selected && (
-        <UniversityDialog university={selected} weights={weights} onClose={() => setSelected(null)} />
+        <UniversityDialog program={selected} weights={weights} onClose={() => setSelectedId(null)} />
       )}
     </div>
   );

@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { CRITERIA, formatDate, money, scoreOf, totalJobs, type Weights } from './engine';
-import { GreBadge } from './UniversityTable';
-import type { University } from './types';
+import { CRITERIA, formatDate, money, totalCost, totalJobs, totalTuition, type Weights } from './engine';
+import { GreBadge, type Ranked } from './UniversityTable';
 
 interface DialogProps {
-  university: University;
+  program: Ranked;
   weights: Weights;
   onClose: () => void;
 }
@@ -26,7 +25,7 @@ function Section({ title, rows }: { title: string; rows: [string, ReactNode][] }
   );
 }
 
-const cost = (n?: number) => (n === undefined ? undefined : money(n));
+const count = (n?: number) => n?.toLocaleString('en-US');
 
 const link = (href: string | undefined, label: string) =>
   href && (
@@ -35,15 +34,14 @@ const link = (href: string | undefined, label: string) =>
     </a>
   );
 
-export function UniversityDialog({ university: u, weights, onClose }: DialogProps) {
+export function UniversityDialog({ program: { university: u, factors, score }, weights, onClose }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);
 
-  const { breakdown } = u.jobs;
-  const score = scoreOf(u, weights);
+  const cost = totalCost(u);
 
   return (
     <dialog
@@ -60,8 +58,9 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
               {u.courseName} · {u.region}
             </p>
             <h2 id="um-dialog-title" className="display">
-              {u.name}
+              {u.name || 'Untitled program'}
             </h2>
+            {u.note && <p className="um-note">{u.note}</p>}
           </div>
           <button className="chip-btn" onClick={() => ref.current?.close()}>
             Close
@@ -71,16 +70,16 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
         <Section
           title="Overview"
           rows={[
-            ['US ranking', `#${u.rankings.us}`],
-            ['QS ranking', `#${u.rankings.qs}`],
-            ['Weather score', u.weather && `${u.weather.score} / 100`],
+            ['US ranking', u.rankings.us && `#${u.rankings.us}`],
+            ['QS ranking', u.rankings.qs && `#${u.rankings.qs}`],
+            ['Weather score', u.weather !== undefined ? `${u.weather} / 100` : undefined],
           ]}
         />
         <Section
           title={`Your score: ${score.toFixed(2)}`}
           rows={[
             ...CRITERIA.map((c): [string, ReactNode] => {
-              const std = c.std(u);
+              const std = factors[c.key];
               const weight = weights[c.key];
               return [
                 c.label,
@@ -100,20 +99,21 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
         <Section
           title="Costs"
           rows={[
-            ['Tuition per year', cost(u.costs.tuitionPerYear)],
-            ['Total tuition', cost(u.costs.totalTuition)],
-            ['Living cost per month', cost(u.costs.livingCostPerMonth)],
-            ['Total MS cost', u.costs.totalCostMS && <strong>{money(u.costs.totalCostMS)}</strong>],
+            ['Tuition per year', money(u.costs.tuitionPerYear)],
+            ['Program length', u.costs.years && `${u.costs.years} ${u.costs.years === 1 ? 'year' : 'years'}`],
+            ['Total tuition', money(totalTuition(u))],
+            ['Living cost per month', money(u.costs.livingCostPerMonth)],
+            ['Total MS cost', cost !== undefined ? <strong>{money(cost)}</strong> : undefined],
           ]}
         />
         <Section
           title="Job market"
           rows={[
-            ['Google', breakdown.google.toLocaleString('en-US')],
-            ['Meta', breakdown.meta.toLocaleString('en-US')],
-            ['Amazon', breakdown.amazon.toLocaleString('en-US')],
-            ['Nvidia', breakdown.nvidia.toLocaleString('en-US')],
-            ['Total openings', <strong>{totalJobs(u).toLocaleString('en-US')}</strong>],
+            ['Google', count(u.jobs.google)],
+            ['Meta', count(u.jobs.meta)],
+            ['Amazon', count(u.jobs.amazon)],
+            ['Nvidia', count(u.jobs.nvidia)],
+            ['Total', count(totalJobs(u))],
           ]}
         />
         <Section
@@ -122,7 +122,7 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
             ['Deadline', u.admissions.deadline && formatDate(u.admissions.deadline)],
             ['GRE', u.admissions.greStatus && <GreBadge status={u.admissions.greStatus} />],
             ['GRE average', u.admissions.avgGre],
-            ['Min TOEFL', u.admissions.toeflAvg],
+            ['Min TOEFL', u.admissions.toeflMin],
             ['Min GPA', u.admissions.minGpa],
             ['Required documents', u.admissions.requiredDocuments],
           ]}
@@ -143,7 +143,7 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
           title="Links"
           rows={[
             ['Official admissions', link(u.links.official, 'Open')],
-            ['Handbook / other', link(u.links.other, 'Open')],
+            ['Tuition and fees', link(u.links.other, 'Open')],
           ]}
         />
       </div>

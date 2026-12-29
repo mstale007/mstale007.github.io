@@ -1,44 +1,36 @@
 export interface TechJobs {
-  google: number;
-  meta: number;
-  amazon: number;
-  nvidia: number;
+  google?: number;
+  meta?: number;
+  amazon?: number;
+  nvidia?: number;
 }
 
-export type GreStatus = 'Required' | 'Optional' | 'Not Required' | 'Recommended';
+export const GRE_STATUSES = ['Required', 'Recommended', 'Optional', 'Not Required'] as const;
+export type GreStatus = (typeof GRE_STATUSES)[number];
 
-// Every `std` field is a standardized score where higher is better (cheaper, for costs).
 export interface University {
   id: string;
   name: string;
   courseName: string;
   region: string;
   rankings: {
-    us: number;
-    qs: number;
-    std: number;
+    us?: number;
+    qs?: number;
   };
   costs: {
     tuitionPerYear?: number;
+    years?: number;
+    /** Set only when the published total differs from tuition × years. */
     totalTuition?: number;
-    livingCostPerMonth: number;
-    totalCostMS?: number;
-    tuitionStd?: number;
-    livingCostStd?: number;
+    livingCostPerMonth?: number;
   };
-  jobs: {
-    breakdown: TechJobs;
-    employmentStd: number;
-  };
-  weather?: {
-    score: number;
-    std: number;
-  };
+  jobs: TechJobs;
+  weather?: number;
   admissions: {
     deadline?: string;
     greStatus?: GreStatus;
     avgGre?: string;
-    toeflAvg?: number;
+    toeflMin?: number;
     minGpa?: string;
     requiredDocuments?: string;
   };
@@ -52,4 +44,5 @@ export interface University {
     official?: string;
     other?: string;
   };
+  note?: string;
 }

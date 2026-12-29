@@ -13,7 +13,7 @@ import {
   ZAxis,
 } from 'recharts';
 import { useAppStore } from '../store/useAppStore';
-import { money, totalJobs } from './engine';
+import { money, totalCost, totalJobs } from './engine';
 import type { University } from './types';
 
 const EMPLOYERS = [
@@ -53,18 +53,13 @@ export function Charts({ universities }: { universities: University[] }) {
   const nameOf = (u: University) =>
     universities.some((o) => o !== u && o.name === u.name) ? `${u.name}, ${u.courseName}` : u.name;
 
-  const points: Point[] = universities.flatMap((u) =>
-    u.costs.totalCostMS === undefined
+  const points: Point[] = universities.flatMap((u) => {
+    const [cost, jobs, rank] = [totalCost(u), totalJobs(u), u.rankings.us];
+    return cost === undefined || jobs === undefined || rank === undefined
       ? []
-      : {
-          name: nameOf(u),
-          label: u.name.replace(/ University$/, ''),
-          cost: u.costs.totalCostMS,
-          jobs: totalJobs(u),
-          rank: u.rankings.us,
-        },
-  );
-  const bars = universities.map((u) => ({ name: nameOf(u), ...u.jobs.breakdown }));
+      : { name: nameOf(u), label: u.name.replace(/ University$/, ''), cost, jobs, rank };
+  });
+  const bars = universities.map((u) => ({ name: nameOf(u), ...u.jobs }));
 
   return (
     <div className="um-charts">
@@ -72,7 +67,7 @@ export function Charts({ universities }: { universities: University[] }) {
         <figcaption>
           <h2>Total cost vs. job opportunities</h2>
           <p className="um-hint">
-            Bigger bubble, better US ranking. Programs with no total cost are left out.
+            Bigger bubble, better US ranking. Programs missing a cost, job count or rank are left out.
           </p>
         </figcaption>
         <ResponsiveContainer width="100%" height={380}>

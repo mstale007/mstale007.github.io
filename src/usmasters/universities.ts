@@ -376,7 +376,8 @@ export const universities: University[] = [
     courseName: 'Computer Science',
     region: 'College Park',
     rankings: { us: 17, qs: 59, std: 2.56 },
-    costs: { tuitionPerYear: 27075, totalTuition: 54150, livingCostPerMonth: 1460, tuitionStd: 3.4 },
+    // The sheet scores UMCP with no tuition value and 4.70 for living cost.
+    costs: { tuitionPerYear: 27075, totalTuition: 54150, livingCostPerMonth: 1460, livingCostStd: 4.7 },
     jobs: { breakdown: { google: 670, meta: 259, amazon: 1054, nvidia: 56 }, employmentStd: 0.9 },
     weather: { score: 65, std: 1.31 },
     admissions: {},

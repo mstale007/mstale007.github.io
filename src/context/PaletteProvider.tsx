@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { pickDifferentPalette, pickRandomPalette, type Palette } from '../data/palettes';
-import { applyPaletteToUniforms } from '../three/shared/paletteUniforms';
 import { useAppStore } from '../store/useAppStore';
 
 interface PaletteContextValue {
@@ -23,7 +22,12 @@ function writeCssVars(p: Palette) {
   r.setProperty('--c-duo-light', p.duotoneLight);
 }
 
-export function PaletteProvider({ children }: { children: ReactNode }) {
+interface PaletteProviderProps {
+  children: ReactNode;
+  onPalette?: (p: Palette) => void;
+}
+
+export function PaletteProvider({ children, onPalette }: PaletteProviderProps) {
   // Random pick on first render → the signature "new colors every reload".
   const [palette, setPalette] = useState<Palette>(() => pickRandomPalette());
   const setPaletteName = useAppStore((s) => s.setPaletteName);
@@ -31,10 +35,10 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   // Synchronous before paint: DOM (CSS vars) + WebGL (uniforms) recolor together.
   useLayoutEffect(() => {
     writeCssVars(palette);
-    applyPaletteToUniforms(palette);
+    onPalette?.(palette);
     setPaletteName(palette.name);
     document.documentElement.setAttribute('data-palette', palette.id);
-  }, [palette, setPaletteName]);
+  }, [palette, setPaletteName, onPalette]);
 
   const reroll = useCallback(() => {
     // Brief global color-transition window so the live swap feels intentional.

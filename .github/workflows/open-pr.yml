@@ -18,14 +18,15 @@ jobs:
       BODY: |
         Adds an unlisted page at `/USmasters/` for comparing US Master's programs. Nothing on the main page links to it.
 
-        - Ranks 29 programs with adjustable weights for jobs, ranking, tuition, living cost and weather. Weight mixes can be saved as presets.
-        - Score is the weighted sum of the five factor scores divided by 5, matching the source spreadsheet.
+        - Ranks 47 programs with adjustable weights for jobs, ranking, tuition, living cost and weather. Weight mixes can be saved as presets.
+        - Scores use the source spreadsheet's formulas and are recalculated from the raw data.
+        - Data editor with cell editing, paste from a spreadsheet, and CSV import and download. Edits last for the browser tab's session.
         - Filters by course, GRE status, total cost, TOEFL and GRE, with typo-tolerant search.
         - Sortable table, a details panel for each program, and two charts.
         - Uses the site's existing theme and palettes. Adds Recharts, loaded only on this page.
 
         Notes:
-        - Most tuition scores were worked out from the spreadsheet's other values, because that column wasn't available.
-        - Brown and UC Santa Barbara are missing several factors, which count as 0. They are marked "Partial data".
+        - Rankings, costs and admissions were checked in December 2026. Job counts, GRE averages and weather scores are still from the 2023 spreadsheet.
+        - Missing factors count as 0, and those programs are marked "Partial data".
     steps:
       - run: gh pr create --base main --head feature/usmasters --title "$TITLE" --body "$BODY"

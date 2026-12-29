@@ -18,11 +18,12 @@ import './styles/webgl.css';
 import './styles/extra.css';
 
 import { PaletteProvider } from './context/PaletteProvider';
+import { applyPaletteToUniforms } from './three/shared/paletteUniforms';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <PaletteProvider>
+    <PaletteProvider onPalette={applyPaletteToUniforms}>
       <App />
     </PaletteProvider>
   </StrictMode>,

@@ -220,8 +220,8 @@ export function Controls({
           </label>
         </div>
         <p className="um-hint">
-          Hides programs whose TOEFL or average GRE is above your score. Programs with no published
-          figure stay listed.
+          Hides programs whose TOEFL or average GRE is above your score. Programs with no listed
+          cost, TOEFL or GRE figure stay visible.
         </p>
       </section>
     </aside>

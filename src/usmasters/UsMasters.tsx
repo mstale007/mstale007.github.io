@@ -19,8 +19,8 @@ import { UniversityDialog } from './UniversityDialog';
 import { UniversityTable, type Ranked, type Sort } from './UniversityTable';
 
 const COURSES = [...new Set(universities.map((u) => u.courseName))].sort();
-const GRE_STATUSES = [...new Set(universities.map((u) => u.admissions.greStatus))].sort();
-const COSTS = universities.map((u) => u.costs.totalCostMS);
+const GRE_STATUSES = [...new Set(universities.flatMap((u) => u.admissions.greStatus ?? []))].sort();
+const COSTS = universities.flatMap((u) => u.costs.totalCostMS ?? []);
 const COST_RANGE: [number, number] = [
   Math.ceil(Math.min(...COSTS) / 1000) * 1000,
   Math.ceil(Math.max(...COSTS) / 1000) * 1000,
@@ -36,8 +36,11 @@ function compare(a: Ranked, b: Ranked, { key, dir }: Sort) {
       return sign * x.name.localeCompare(y.name);
     case 'rank':
       return sign * (x.rankings.us - y.rankings.us);
-    case 'cost':
-      return sign * (x.costs.totalCostMS - y.costs.totalCostMS);
+    case 'cost': {
+      const [p, q] = [x.costs.totalCostMS, y.costs.totalCostMS];
+      if (p === undefined || q === undefined) return p !== undefined ? -1 : q !== undefined ? 1 : 0;
+      return sign * (p - q);
+    }
     case 'jobs':
       return sign * (totalJobs(x) - totalJobs(y));
     case 'deadline': {

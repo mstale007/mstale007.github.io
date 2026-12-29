@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { formatDate, money, totalJobs } from './engine';
+import { formatDate, isPartial, money, totalJobs } from './engine';
 import type { GreStatus, University } from './types';
 
 export type SortKey = 'score' | 'name' | 'rank' | 'cost' | 'jobs' | 'deadline';
@@ -21,7 +21,8 @@ const COLUMNS: { key: SortKey; label: string; first: Sort['dir'] }[] = [
   { key: 'deadline', label: 'Deadline', first: 'asc' },
 ];
 
-export function GreBadge({ status }: { status: GreStatus }) {
+export function GreBadge({ status }: { status?: GreStatus }) {
+  if (!status) return <>—</>;
   return (
     <span className="um-badge" data-status={status}>
       {status}
@@ -68,10 +69,10 @@ export function UniversityTable({ rows, topScore, sort, onSort, onSelect }: Tabl
         {rows.map(({ university: u, score }) => (
           <tr key={u.id} onClick={() => onSelect(u)}>
             <td className="um-score" data-label="Score">
-              <strong>{score.toFixed(1)}</strong>
+              <strong>{score.toFixed(2)}</strong>
               <span
                 className="um-score__bar"
-                style={{ '--fill': `${topScore > 0 ? (score / topScore) * 100 : 0}%` } as CSSProperties}
+                style={{ '--fill': `${topScore > 0 ? Math.max(0, score / topScore) * 100 : 0}%` } as CSSProperties}
                 aria-hidden
               />
             </td>
@@ -82,10 +83,13 @@ export function UniversityTable({ rows, topScore, sort, onSort, onSelect }: Tabl
               </button>
               <span className="um-uni__meta">
                 {u.courseName} · {u.region}
+                {isPartial(u) && ' · Partial data'}
               </span>
             </td>
             <td data-label="US rank">#{u.rankings.us}</td>
-            <td data-label="Total cost">{money(u.costs.totalCostMS)}</td>
+            <td data-label="Total cost">
+              {u.costs.totalCostMS === undefined ? '—' : money(u.costs.totalCostMS)}
+            </td>
             <td data-label="Job postings">{totalJobs(u).toLocaleString('en-US')}</td>
             <td data-label="Deadline">
               {u.admissions.deadline ? formatDate(u.admissions.deadline) : '—'}

@@ -5,19 +5,22 @@ export type Weights = Record<CriterionKey, number>;
 
 export const MAX_WEIGHT = 10;
 
-export const CRITERIA: { key: CriterionKey; label: string; std: (u: University) => number }[] = [
+export const CRITERIA: { key: CriterionKey; label: string; std: (u: University) => number | undefined }[] = [
   { key: 'jobs', label: 'LinkedIn jobs', std: (u) => u.jobs.employmentStd },
   { key: 'ranking', label: 'University ranking', std: (u) => u.rankings.std },
   { key: 'tuition', label: 'Tuition / total cost', std: (u) => u.costs.tuitionStd },
   { key: 'living', label: 'Living cost', std: (u) => u.costs.livingCostStd },
-  { key: 'weather', label: 'Weather', std: (u) => u.weather.std },
+  { key: 'weather', label: 'Weather', std: (u) => u.weather?.std },
 ];
 
 export const DEFAULT_WEIGHTS: Weights = { jobs: 5, ranking: 2, tuition: 2, living: 1, weather: 1 };
 
+// Divides by the number of factors, not the sum of weights, to match the source spreadsheet.
 export function scoreOf(u: University, weights: Weights) {
-  return CRITERIA.reduce((sum, c) => sum + c.std(u) * weights[c.key], 0);
+  return CRITERIA.reduce((sum, c) => sum + (c.std(u) ?? 0) * weights[c.key], 0) / CRITERIA.length;
 }
+
+export const isPartial = (u: University) => CRITERIA.some((c) => c.std(u) === undefined);
 
 export function totalJobs(u: University) {
   const { google, meta, amazon, nvidia } = u.jobs.breakdown;
@@ -83,14 +86,15 @@ function matchesQuery(u: University, query: string) {
     });
 }
 
-// Programs with no published TOEFL/GRE figure stay visible rather than being ruled out.
+// Programs with no published cost, TOEFL or GRE figure stay visible rather than being ruled out.
 export function matchesFilters(u: University, f: Filters) {
   const gre = greTotal(u.admissions.avgGre);
+  const { greStatus } = u.admissions;
   return (
     matchesQuery(u, f.query) &&
     (f.courses.length === 0 || f.courses.includes(u.courseName)) &&
-    (f.gre.length === 0 || f.gre.includes(u.admissions.greStatus)) &&
-    (f.maxCost === null || u.costs.totalCostMS <= f.maxCost) &&
+    (f.gre.length === 0 || (greStatus !== undefined && f.gre.includes(greStatus))) &&
+    (f.maxCost === null || (u.costs.totalCostMS ?? 0) <= f.maxCost) &&
     (f.toefl === null || (u.admissions.toeflAvg ?? 0) <= f.toefl) &&
     (f.greScore === null || (gre ?? 0) <= f.greScore)
   );

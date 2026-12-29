@@ -26,6 +26,8 @@ function Section({ title, rows }: { title: string; rows: [string, ReactNode][] }
   );
 }
 
+const cost = (n?: number) => (n === undefined ? undefined : money(n));
+
 const link = (href: string | undefined, label: string) =>
   href && (
     <a className="um-link" href={href} target="_blank" rel="noreferrer">
@@ -41,6 +43,7 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
   }, []);
 
   const { breakdown } = u.jobs;
+  const score = scoreOf(u, weights);
 
   return (
     <dialog
@@ -70,23 +73,37 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
           rows={[
             ['US ranking', `#${u.rankings.us}`],
             ['QS ranking', `#${u.rankings.qs}`],
-            ['Weather score', `${u.weather.score} / 100`],
+            ['Weather score', u.weather && `${u.weather.score} / 100`],
           ]}
         />
         <Section
-          title={`Your score: ${scoreOf(u, weights).toFixed(1)}`}
-          rows={CRITERIA.map((c) => [
-            c.label,
-            `${c.std(u).toFixed(2)} × ${weights[c.key]} = ${(c.std(u) * weights[c.key]).toFixed(1)}`,
-          ])}
+          title={`Your score: ${score.toFixed(2)}`}
+          rows={[
+            ...CRITERIA.map((c): [string, ReactNode] => {
+              const std = c.std(u);
+              const weight = weights[c.key];
+              return [
+                c.label,
+                std === undefined
+                  ? 'No data, adds 0'
+                  : `${std.toFixed(2)} × ${weight} = ${(std * weight).toFixed(2)}`,
+              ];
+            }),
+            [
+              `Sum ÷ ${CRITERIA.length} factors`,
+              <strong>
+                {(score * CRITERIA.length).toFixed(2)} ÷ {CRITERIA.length} = {score.toFixed(2)}
+              </strong>,
+            ],
+          ]}
         />
         <Section
           title="Costs"
           rows={[
-            ['Tuition per year', money(u.costs.tuitionPerYear)],
-            ['Total tuition', money(u.costs.totalTuition)],
-            ['Living cost per month', money(u.costs.livingCostPerMonth)],
-            ['Total MS cost', <strong>{money(u.costs.totalCostMS)}</strong>],
+            ['Tuition per year', cost(u.costs.tuitionPerYear)],
+            ['Total tuition', cost(u.costs.totalTuition)],
+            ['Living cost per month', cost(u.costs.livingCostPerMonth)],
+            ['Total MS cost', u.costs.totalCostMS && <strong>{money(u.costs.totalCostMS)}</strong>],
           ]}
         />
         <Section
@@ -103,7 +120,7 @@ export function UniversityDialog({ university: u, weights, onClose }: DialogProp
           title="Admissions"
           rows={[
             ['Deadline', u.admissions.deadline && formatDate(u.admissions.deadline)],
-            ['GRE', <GreBadge status={u.admissions.greStatus} />],
+            ['GRE', u.admissions.greStatus && <GreBadge status={u.admissions.greStatus} />],
             ['GRE average', u.admissions.avgGre],
             ['Min TOEFL', u.admissions.toeflAvg],
             ['Min GPA', u.admissions.minGpa],

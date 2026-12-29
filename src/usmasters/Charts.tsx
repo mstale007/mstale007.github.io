@@ -50,21 +50,30 @@ function PointTooltip({ active, payload }: { active?: boolean; payload?: readonl
 export function Charts({ universities }: { universities: University[] }) {
   const animate = !useAppStore((s) => s.reducedMotion);
 
-  const points: Point[] = universities.map((u) => ({
-    name: u.name,
-    label: u.name.replace(/ University$/, ''),
-    cost: u.costs.totalCostMS,
-    jobs: totalJobs(u),
-    rank: u.rankings.us,
-  }));
-  const bars = universities.map((u) => ({ name: u.name, ...u.jobs.breakdown }));
+  const nameOf = (u: University) =>
+    universities.some((o) => o !== u && o.name === u.name) ? `${u.name}, ${u.courseName}` : u.name;
+
+  const points: Point[] = universities.flatMap((u) =>
+    u.costs.totalCostMS === undefined
+      ? []
+      : {
+          name: nameOf(u),
+          label: u.name.replace(/ University$/, ''),
+          cost: u.costs.totalCostMS,
+          jobs: totalJobs(u),
+          rank: u.rankings.us,
+        },
+  );
+  const bars = universities.map((u) => ({ name: nameOf(u), ...u.jobs.breakdown }));
 
   return (
     <div className="um-charts">
       <figure className="um-chart">
         <figcaption>
           <h2>Total cost vs. job opportunities</h2>
-          <p className="um-hint">Bigger bubble, better US ranking.</p>
+          <p className="um-hint">
+            Bigger bubble, better US ranking. Programs with no total cost are left out.
+          </p>
         </figcaption>
         <ResponsiveContainer width="100%" height={380}>
           <ScatterChart margin={{ top: 30, right: 20, bottom: 10, left: 0 }}>
@@ -87,16 +96,19 @@ export function Charts({ universities }: { universities: University[] }) {
               padding={{ top: 30, bottom: 30 }}
               width={52}
             />
-            <ZAxis type="number" dataKey="rank" range={[1400, 250]} />
+            <ZAxis type="number" dataKey="rank" range={[1000, 120]} />
             <Tooltip content={PointTooltip} cursor={{ stroke: 'var(--c-ink-40)', strokeDasharray: '4 4' }} />
             <Scatter
               data={points}
               fill="var(--c-pop-1)"
               stroke="var(--c-ink)"
               strokeWidth={1.5}
+              fillOpacity={0.8}
               isAnimationActive={animate}
             >
-              <LabelList dataKey="label" position="right" fill="var(--c-ink)" fontSize={12} stroke="none" />
+              {points.length <= 8 && (
+                <LabelList dataKey="label" position="right" fill="var(--c-ink)" fontSize={12} stroke="none" />
+              )}
             </Scatter>
           </ScatterChart>
         </ResponsiveContainer>
@@ -107,11 +119,11 @@ export function Charts({ universities }: { universities: University[] }) {
           <h2>Top tech jobs by university</h2>
           <p className="um-hint">Openings at Google, Meta, Amazon and Nvidia.</p>
         </figcaption>
-        <ResponsiveContainer width="100%" height={90 + bars.length * 60}>
+        <ResponsiveContainer width="100%" height={90 + bars.length * 48}>
           <BarChart data={bars} layout="vertical" margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--c-ink-12)" horizontal={false} />
             <XAxis {...axis} type="number" />
-            <YAxis {...axis} type="category" dataKey="name" width={110} />
+            <YAxis {...axis} type="category" dataKey="name" width={120} interval={0} />
             <Tooltip
               cursor={{ fill: 'var(--c-ink-06)' }}
               contentStyle={{

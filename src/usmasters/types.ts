@@ -19,24 +19,24 @@ export interface University {
     std: number;
   };
   costs: {
-    tuitionPerYear: number;
-    totalTuition: number;
+    tuitionPerYear?: number;
+    totalTuition?: number;
     livingCostPerMonth: number;
-    totalCostMS: number;
-    tuitionStd: number;
-    livingCostStd: number;
+    totalCostMS?: number;
+    tuitionStd?: number;
+    livingCostStd?: number;
   };
   jobs: {
     breakdown: TechJobs;
     employmentStd: number;
   };
-  weather: {
+  weather?: {
     score: number;
     std: number;
   };
   admissions: {
     deadline?: string;
-    greStatus: GreStatus;
+    greStatus?: GreStatus;
     avgGre?: string;
     toeflAvg?: number;
     minGpa?: string;
